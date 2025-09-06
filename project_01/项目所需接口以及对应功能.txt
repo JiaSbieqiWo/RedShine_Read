@@ -1,0 +1,71 @@
+读者端
+用户相关
+
+用户注册/登录: POST /api/user/register, POST /api/user/login
+获取用户信息: GET /api/user/profile
+更新用户信息: PUT /api/user/profile
+
+
+小说相关
+
+获取小说列表: GET /api/novels
+获取单篇小说详情: GET /api/novels/:id
+阅读章节: GET /api/chapters/:chapterId
+收藏/取消收藏小说: POST /api/favorite, DELETE /api/favorite/:novelId
+查看个人收藏: GET /api/favorites
+
+
+评论相关
+
+发布评论: POST /api/comments
+删除自己的评论: DELETE /api/comments/:id
+获取某篇小说的评论列表: GET /api/novels/:id/comments
+
+
+互动相关
+
+点赞/取消点赞评论: POST /api/comments/:id/like, DELETE /api/comments/:id/like
+
+作者端
+作品管理
+
+创建新小说: POST /api/author/novels
+修改小说信息: PUT /api/author/novels/:id
+删除自己创作的小说: DELETE /api/author/novels/:id
+获取自己所有小说列表: GET /api/author/novels
+获取单篇小说详情（含未发布章节）: GET /api/author/novels/:id
+发布新章节: POST /api/author/chapters
+修改章节内容: PUT /api/author/chapters/:id
+删除章节: DELETE /api/author/chapters/:id
+
+审核状态查询
+
+查询小说审核状态: GET /api/author/novels/:id/status
+查询章节审核状态: GET /api/author/chapters/:id/status
+
+
+后端（管理端）
+审核管理
+
+审核小说: PUT /api/admin/novels/:id/approve
+审核章节: PUT /api/admin/chapters/:id/approve
+
+
+内容管理
+
+清除小说评论: DELETE /api/admin/comments/:id
+封禁小说: PUT /api/admin/novels/:id/ban
+解封小说: PUT /api/admin/novels/:id/unban
+
+
+用户管理
+
+封禁用户: PUT /api/admin/users/:id/ban
+解封用户: PUT /api/admin/users/:id/unban
+
+公告管理
+
+发布公告: POST /api/admin/announcements
+修改公告: PUT /api/admin/announcements/:id
+删除公告: DELETE /api/admin/announcements/:id
+获取公告列表: GET /api/admin/announcements

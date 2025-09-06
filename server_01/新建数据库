@@ -1,0 +1,115 @@
+-- 创建用户表userList --
+CREATE TABLE userList (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nickName VARCHAR(50) NOT NULL,
+  account VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  imgUrl VARCHAR(255),
+  age INT,
+  sex ENUM('男', '女', '其他'),
+  email VARCHAR(50) UNIQUE,
+  phone VARCHAR(20),
+  role ENUM('作者', '读者','管理员') NOT NULL,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 创建小说表novels --
+CREATE TABLE novels (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(100) NOT NULL,
+  author_id INT NOT NULL,
+  summary TEXT,
+  novel_img VARCHAR(255),
+  likes_count INT DEFAULT 0,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status ENUM('等待中', '通过', '拒绝') DEFAULT '等待中',
+  gender ENUM('男频', '女频') NOT NULL,
+  category VARCHAR(50) NOT NULL,
+  overall_rank INT DEFAULT 0,  -- 整体排名
+  category_rank INT DEFAULT 0,  -- 分类排名
+  FOREIGN KEY (author_id) REFERENCES userList(id),
+  CHECK (
+    (gender = '男频' AND category IN ('玄幻', '奇幻', '武侠', '魔幻', '都市', '游戏', '科幻', '悬疑', '仙侠', '现实', '历史', '体育', '诸天无限','其他')) OR
+    (gender = '女频' AND category IN ('古代言情', '现代言情', '玄幻言情', '仙侠奇缘', '浪漫青春', '游戏竞技','其他'))
+  )
+);
+
+-- 创建章节表chapterList --
+CREATE TABLE chapterList (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  novel_id INT NOT NULL,
+  title VARCHAR(50) NOT NULL,
+  content TEXT NOT NULL,
+  likes_count INT DEFAULT 0,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status ENUM('等待中', '通过', '拒绝') DEFAULT '等待中',
+  FOREIGN KEY (novel_id) REFERENCES novels(id)
+);
+
+-- 创建评论表commentList --
+CREATE TABLE commentList (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  userList_id INT NOT NULL,
+  novel_id INT NOT NULL,
+  chapterList_id  INT NOT NULL,
+  content TEXT NOT NULL,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (userList_id) REFERENCES userList(id),
+  FOREIGN KEY (novel_id) REFERENCES novels(id),
+  FOREIGN KEY (chapterList_id) REFERENCES chapterList(id)
+);
+
+-- 创建点赞表likes --
+CREATE TABLE likes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  userList_id INT NOT NULL,
+  comment_id INT NOT NULL,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (userList_id) REFERENCES userList(id),
+  FOREIGN KEY (comment_id) REFERENCES commentList(id)
+);
+-- 创建评论回复表commentReplies --
+CREATE TABLE commentReplies (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  comment_id INT NOT NULL,
+  userList_id INT NOT NULL,
+  content TEXT NOT NULL,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (comment_id) REFERENCES commentList(id),
+  FOREIGN KEY (userList_id) REFERENCES userList(id)
+);
+-- id: 回复的唯一标识符。
+-- comment_id: 被回复的评论的ID，外键关联到 commentList 表的 id 字段。
+-- userList_id: 发布回复的用户的ID，外键关联到 userList 表的 id 字段。
+-- content: 回复的内容。
+-- createAt: 回复的创建时间，默认为当前时间戳。
+
+-- 创建公告表announcement --
+CREATE TABLE announcement (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  userList_id INT NOT NULL,
+  content TEXT,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+);
+
+-- 创建封禁小说表banned_novels --
+CREATE TABLE banned_novels (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  novel_id INT NOT NULL,
+  content TEXT,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (novel_id) REFERENCES novels(id)
+);
+
+-- 创建收藏表favorites --
+CREATE TABLE favorites (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  userList_id INT NOT NULL,
+  novel_id INT NOT NULL,
+  createAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (userList_id) REFERENCES userList(id),
+  FOREIGN KEY (novel_id) REFERENCES novels(id),
+  UNIQUE KEY unique_favorite (userList_id, novel_id)
+);
+
+
